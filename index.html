@@ -45,6 +45,19 @@
 <p class="muted" style="font-size:12px;margin:7px 0 0">Your latest 100 successful analyses are saved in this browser on this device.</p>
 <div class="history-wrap" id="historyContent"></div>
 </section>
+<section class="card history-card" id="performanceCard">
+<div class="history-head"><h3>Signal Performance</h3><button class="small-btn" id="checkPerformance" type="button">Check outcomes</button></div>
+<p class="muted" style="font-size:12px;margin:7px 0 0">Checks the market price after 1, 5 and 15 minutes for saved BUY and SELL signals. Open this page and tap Check outcomes when the time has passed.</p>
+<div class="statrow">
+<div class="stat"><small>Evaluated checks</small><strong id="perfEvaluated">0</strong></div>
+<div class="stat"><small>Favorable moves</small><strong id="perfFavorable">0</strong></div>
+<div class="stat"><small>Unfavorable moves</small><strong id="perfUnfavorable">0</strong></div>
+<div class="stat"><small>Flat moves</small><strong id="perfFlat">0</strong></div>
+</div>
+<div class="result" id="performanceMessage">No outcomes checked yet.</div>
+<div class="history-wrap" id="performanceContent"></div>
+<div class="notice">This measures price direction only. It does not include spreads, fees, slippage or trade execution. It is not a verified trading profit or a guarantee. The browser must be opened and Check outcomes tapped after each waiting period.</div>
+</section>
 <section id="imagePanel" style="display:none"><div class="card"><h3>Upload a chart screenshot</h3><p class="muted">Choose a chart image from your phone or computer. You can preview it here.</p><div class="upload"><div>Choose a PNG, JPG or WEBP chart image</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Chart preview"></div><div class="notice">Image preview is available. AI chart interpretation is not connected yet. This page will not invent a BUY or SELL result from an image.</div><div class="result" id="imageMessage">No image selected.</div></div></section>
 <div class="footer">ChartSignal • Educational analysis only. Trading involves risk.</div>
 </div>
@@ -56,7 +69,51 @@ function saveHistory(item){const list=readHistory();list.unshift(item);localStor
 function renderHistory(){const list=readHistory(),box=$("historyContent");if(!list.length){box.innerHTML='<div class="empty">No saved signals yet. Analyze a market to add the first record.</div>';return}
 box.innerHTML='<table><thead><tr><th>Date and time</th><th>Market</th><th>Timeframe</th><th>Signal</th><th>Price</th><th>RSI</th><th>Agreement</th></tr></thead><tbody>'+list.map(x=>{const cls=x.label.startsWith("BUY")?"buy-text":x.label.startsWith("SELL")?"sell-text":"wait-text";return `<tr><td>${escapeHtml(x.time)}</td><td>${escapeHtml(x.symbol)}</td><td>${escapeHtml(x.interval)}</td><td class="${cls}">${escapeHtml(x.label)}</td><td>${escapeHtml(x.price)}</td><td>${escapeHtml(x.rsi)}</td><td>${escapeHtml(x.agreement)}%</td></tr>`}).join("")+'</tbody></table>'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("clearHistory").onclick=()=>{if(confirm("Delete all saved signal history on this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory()}}
+
+function getNumericPrice(data){
+ const candidates=[data?.price,data?.close,data?.value,data?.data?.price,data?.data?.close,data?.values?.[0]?.close];
+ for(const v of candidates){const n=Number(v);if(Number.isFinite(n)&&n>0)return n}
+ return null;
+}
+function getPerfResults(){return readHistory().flatMap((x,i)=>["1","5","15"].map(min=>({x,i,min,result:x.outcomes?.[min]||null}))).filter(o=>o.x.label==="BUY setup"||o.x.label==="SELL setup")}
+function renderPerformance(){
+ const entries=getPerfResults(),done=entries.filter(o=>o.result),fav=done.filter(o=>o.result.direction==="Favorable").length,unfav=done.filter(o=>o.result.direction==="Unfavorable").length,flat=done.filter(o=>o.result.direction==="Flat").length;
+ $("perfEvaluated").textContent=done.length;$("perfFavorable").textContent=fav;$("perfUnfavorable").textContent=unfav;$("perfFlat").textContent=flat;
+ const rows=entries.filter(o=>o.result).sort((a,b)=>new Date(b.x.time)-new Date(a.x.time));
+ $("performanceContent").innerHTML=rows.length?'<table><thead><tr><th>Signal time</th><th>Market</th><th>Signal</th><th>After</th><th>Checked price</th><th>Price change</th><th>Outcome</th></tr></thead><tbody>'+rows.map(o=>{const r=o.result,cl=r.direction==="Favorable"?"buy-text":r.direction==="Unfavorable"?"sell-text":"wait-text";return `<tr><td>${escapeHtml(o.x.time)}</td><td>${escapeHtml(o.x.symbol)}</td><td>${escapeHtml(o.x.label)}</td><td>${o.min} min</td><td>${Number(r.price).toFixed(5)}</td><td>${r.delta>0?"+":""}${Number(r.delta).toFixed(5)}</td><td class="${cl}">${r.direction}</td></tr>`}).join("")+'</tbody></table>':'<div class="empty">No BUY or SELL outcomes have been checked yet.</div>';
+}
+$("checkPerformance").onclick=async()=>{
+ const btn=$("checkPerformance");btn.disabled=true;btn.textContent="Checking...";
+ try{
+  const history=readHistory(),now=Date.now(),horizons=[1,5,15],pending=[];
+  history.forEach((item,index)=>{
+   if(item.label!=="BUY setup"&&item.label!=="SELL setup")return;
+   const time=new Date(item.time).getTime(),entry=Number(item.entryNumeric??item.price);
+   if(!Number.isFinite(time)||!Number.isFinite(entry))return;
+   horizons.forEach(min=>{if(!item.outcomes?.[String(min)]&&now>=time+min*60000)pending.push({index,item,min,entry})});
+  });
+  if(!pending.length){$("performanceMessage").textContent="No checks are due yet. Wait until 1, 5 or 15 minutes have passed since a BUY or SELL signal, then tap Check outcomes.";renderPerformance();return}
+  const symbols=[...new Set(pending.map(p=>p.item.symbol))],prices={};
+  await Promise.all(symbols.map(async symbol=>{
+   const response=await fetch(`${API}/price?symbol=${encodeURIComponent(symbol)}`);
+   const data=await response.json();if(!response.ok)throw Error(data.detail||`Could not get current price for ${symbol}`);
+   const value=getNumericPrice(data);if(value===null)throw Error(`Could not read the current price for ${symbol}`);
+   prices[symbol]=value;
+  }));
+  pending.forEach(p=>{
+   const exit=prices[p.item.symbol],delta=exit-p.entry,epsilon=Math.max(Math.abs(p.entry)*0.000001,0.00000001);
+   const direction=Math.abs(delta)<=epsilon?"Flat":((p.item.label==="BUY setup"&&delta>0)||(p.item.label==="SELL setup"&&delta<0))?"Favorable":"Unfavorable";
+   history[p.index].outcomes=history[p.index].outcomes||{};
+   history[p.index].outcomes[String(p.min)]={price:exit,delta,direction,checkedAt:new Date().toLocaleString()};
+  });
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+  $("performanceMessage").textContent=`Checked ${pending.length} due outcome(s). The result compares the latest available quote with the signal's saved entry price.`;
+  renderPerformance();
+ }catch(e){$("performanceMessage").textContent="Could not check outcomes: "+e.message+" Please try again."}
+ finally{btn.disabled=false;btn.textContent="Check outcomes"}
+};
+
+$("clearHistory").onclick=()=>{if(confirm("Delete all saved signal history on this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();renderPerformance()}}
 function showTab(which){const live=which==="live";$("livePanel").style.display=live?"grid":"none";$("historyCard").style.display=live?"block":"none";$("imagePanel").style.display=live?"none":"block";$("liveTab").classList.toggle("active",live);$("imageTab").classList.toggle("active",!live)}
 $("liveTab").onclick=()=>showTab("live");$("imageTab").onclick=()=>showTab("image");
 function ema(values,period){if(values.length<period)return null;let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;const k=2/(period+1);for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
@@ -66,8 +123,8 @@ function fmt(v){return v==null?"Not enough candles":Number(v).toFixed(5)}
 $("loadBtn").onclick=async()=>{const symbol=$("symbol").value,interval=$("interval").value,btn=$("loadBtn");btn.disabled=true;btn.textContent="Analyzing...";$("liveMessage").textContent="Fetching latest quote and 100 candles...";$("quoteSymbol").textContent=symbol;try{const [pr,sr]=await Promise.all([fetch(`${API}/price?symbol=${encodeURIComponent(symbol)}`),fetch(`${API}/time-series?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&outputsize=100`)]);const price=await pr.json(),series=await sr.json();if(!pr.ok)throw Error(price.detail||"Quote request failed");if(!sr.ok)throw Error(series.detail||"Candle request failed");if(!series.values||series.values.length<35)throw Error("Not enough candle history for MACD. Please try again later.");const candles=series.values.slice().reverse(),closes=candles.map(c=>Number(c.close)),last=series.values[0],r=rsi(closes),e9=ema(closes,9),e21=ema(closes,21),m=macdCalc(closes);if([r,e9,e21].some(x=>x===null)||!m)throw Error("Not enough valid candle data to calculate all indicators.");const currentPrice=price.price??price.close??price.value??last.close;$("quotePrice").textContent=currentPrice;$("quoteTime").textContent=price.datetime||price.timestamp||last.datetime||"Latest quote received";$("rsi").textContent=r.toFixed(2);$("ema9").textContent=fmt(e9);$("ema21").textContent=fmt(e21);$("macd").textContent=`${m.line.toFixed(6)} / ${m.signal.toFixed(6)}`;$("cOpen").textContent=last.open;$("cClose").textContent=last.close;$("cHigh").textContent=last.high;$("cLow").textContent=last.low;
 let up=0,down=0,why=[];if(e9>e21){up++;why.push("EMA 9 is above EMA 21")}else{down++;why.push("EMA 9 is below EMA 21")}if(m.line>m.signal){up++;why.push("MACD is above its signal line")}else{down++;why.push("MACD is below its signal line")}if(r>50){up++;why.push("RSI is above 50")}else{down++;why.push("RSI is below 50")}
 let label="WAIT",cls="wait";if(up===3&&r<70){label="BUY setup";cls="buy"}else if(down===3&&r>30){label="SELL setup";cls="sell"}const agreement=Math.round(Math.max(up,down)/3*100);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). Indicators calculated from the candle closes.`;
-saveHistory({time:new Date().toLocaleString(),symbol,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),rsi:r.toFixed(2),agreement});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
+saveHistory({time:new Date().toLocaleString(),symbol,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),entryNumeric:Number(currentPrice),rsi:r.toFixed(2),agreement,outcomes:{}});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
 $("imageFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Selected: ${file.name} (${Math.round(file.size/1024)} KB).`};reader.readAsDataURL(file)};
-renderHistory();
+renderHistory();renderPerformance();
 </script>
 </body></html>
