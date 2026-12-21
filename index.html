@@ -40,6 +40,22 @@
 </div>
 <div class="notice">The setup label is a basic technical-indicator rule, not an AI prediction or a guarantee. “Agreement score” measures how many rules align. It is not the probability of winning a trade.</div>
 </div></section>
+
+<section class="card history-card" id="dashboardCard">
+<div class="history-head"><h3>Performance Dashboard</h3><span class="muted" style="font-size:11px">Based on saved browser history</span></div>
+<div class="statrow">
+<div class="stat"><small>Total signals saved</small><strong id="dashTotal">0</strong></div>
+<div class="stat"><small>BUY signals</small><strong id="dashBuy">0</strong></div>
+<div class="stat"><small>SELL signals</small><strong id="dashSell">0</strong></div>
+<div class="stat"><small>WAIT signals</small><strong id="dashWait">0</strong></div>
+<div class="stat"><small>Favorable checks</small><strong id="dashFav">0</strong></div>
+<div class="stat"><small>Unfavorable checks</small><strong id="dashUnfav">0</strong></div>
+<div class="stat"><small>Flat checks</small><strong id="dashFlat">0</strong></div>
+<div class="stat"><small>Directional agreement</small><strong id="dashRate">Not available</strong></div>
+</div>
+<div class="notice">Directional agreement = favorable checks divided by favorable plus unfavorable checks. Flat checks are excluded. This is a historical price-direction measure, not a win probability or verified trading return.</div>
+</section>
+
 <section class="card history-card" id="historyCard">
 <div class="history-head"><h3>Signal History</h3><button class="small-btn" id="clearHistory" type="button">Clear history</button></div>
 <p class="muted" style="font-size:12px;margin:7px 0 0">Your latest 100 successful analyses are saved in this browser on this device.</p>
@@ -65,8 +81,16 @@
 const API="https://chartsignal-server.onrender.com", $=id=>document.getElementById(id);
 const HISTORY_KEY="chartsignal_signal_history_v1";
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch(e){return []}}
+function renderDashboard(){
+ const h=readHistory(),buy=h.filter(x=>x.label==="BUY setup").length,sell=h.filter(x=>x.label==="SELL setup").length,wait=h.filter(x=>x.label==="WAIT").length;
+ const results=h.flatMap(x=>Object.values(x.outcomes||{})),fav=results.filter(x=>x.direction==="Favorable").length,unfav=results.filter(x=>x.direction==="Unfavorable").length,flat=results.filter(x=>x.direction==="Flat").length,decided=fav+unfav;
+ $("dashTotal").textContent=h.length;$("dashBuy").textContent=buy;$("dashSell").textContent=sell;$("dashWait").textContent=wait;
+ $("dashFav").textContent=fav;$("dashUnfav").textContent=unfav;$("dashFlat").textContent=flat;
+ $("dashRate").textContent=decided?`${(fav/decided*100).toFixed(1)}%`:"Not available";
+}
+
 function saveHistory(item){const list=readHistory();list.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,100)));renderHistory()}
-function renderHistory(){const list=readHistory(),box=$("historyContent");if(!list.length){box.innerHTML='<div class="empty">No saved signals yet. Analyze a market to add the first record.</div>';return}
+function renderHistory(){renderDashboard();const list=readHistory(),box=$("historyContent");if(!list.length){box.innerHTML='<div class="empty">No saved signals yet. Analyze a market to add the first record.</div>';return}
 box.innerHTML='<table><thead><tr><th>Date and time</th><th>Market</th><th>Timeframe</th><th>Signal</th><th>Price</th><th>RSI</th><th>Agreement</th></tr></thead><tbody>'+list.map(x=>{const cls=x.label.startsWith("BUY")?"buy-text":x.label.startsWith("SELL")?"sell-text":"wait-text";return `<tr><td>${escapeHtml(x.time)}</td><td>${escapeHtml(x.symbol)}</td><td>${escapeHtml(x.interval)}</td><td class="${cls}">${escapeHtml(x.label)}</td><td>${escapeHtml(x.price)}</td><td>${escapeHtml(x.rsi)}</td><td>${escapeHtml(x.agreement)}%</td></tr>`}).join("")+'</tbody></table>'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
@@ -77,6 +101,7 @@ function getNumericPrice(data){
 }
 function getPerfResults(){return readHistory().flatMap((x,i)=>["1","5","15"].map(min=>({x,i,min,result:x.outcomes?.[min]||null}))).filter(o=>o.x.label==="BUY setup"||o.x.label==="SELL setup")}
 function renderPerformance(){
+ renderDashboard();
  const entries=getPerfResults(),done=entries.filter(o=>o.result),fav=done.filter(o=>o.result.direction==="Favorable").length,unfav=done.filter(o=>o.result.direction==="Unfavorable").length,flat=done.filter(o=>o.result.direction==="Flat").length;
  $("perfEvaluated").textContent=done.length;$("perfFavorable").textContent=fav;$("perfUnfavorable").textContent=unfav;$("perfFlat").textContent=flat;
  const rows=entries.filter(o=>o.result).sort((a,b)=>new Date(b.x.time)-new Date(a.x.time));
@@ -114,7 +139,7 @@ $("checkPerformance").onclick=async()=>{
 };
 
 $("clearHistory").onclick=()=>{if(confirm("Delete all saved signal history on this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();renderPerformance()}}
-function showTab(which){const live=which==="live";$("livePanel").style.display=live?"grid":"none";$("historyCard").style.display=live?"block":"none";$("imagePanel").style.display=live?"none":"block";$("liveTab").classList.toggle("active",live);$("imageTab").classList.toggle("active",!live)}
+function showTab(which){const live=which==="live";$("livePanel").style.display=live?"grid":"none";$("historyCard").style.display=live?"block":"none";$("dashboardCard").style.display=live?"block":"none";$("performanceCard").style.display=live?"block":"none";$("imagePanel").style.display=live?"none":"block";$("liveTab").classList.toggle("active",live);$("imageTab").classList.toggle("active",!live)}
 $("liveTab").onclick=()=>showTab("live");$("imageTab").onclick=()=>showTab("image");
 function ema(values,period){if(values.length<period)return null;let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;const k=2/(period+1);for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
 function rsi(values,period=14){if(values.length<=period)return null;let gain=0,loss=0;for(let i=1;i<=period;i++){const d=values[i]-values[i-1];if(d>0)gain+=d;else loss-=d}let ag=gain/period,al=loss/period;for(let i=period+1;i<values.length;i++){const d=values[i]-values[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period}if(al===0)return 100;return 100-(100/(1+ag/al))}
@@ -125,6 +150,6 @@ let up=0,down=0,why=[];if(e9>e21){up++;why.push("EMA 9 is above EMA 21")}else{do
 let label="WAIT",cls="wait";if(up===3&&r<70){label="BUY setup";cls="buy"}else if(down===3&&r>30){label="SELL setup";cls="sell"}const agreement=Math.round(Math.max(up,down)/3*100);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). Indicators calculated from the candle closes.`;
 saveHistory({time:new Date().toLocaleString(),symbol,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),entryNumeric:Number(currentPrice),rsi:r.toFixed(2),agreement,outcomes:{}});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
 $("imageFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Selected: ${file.name} (${Math.round(file.size/1024)} KB).`};reader.readAsDataURL(file)};
-renderHistory();renderPerformance();
+renderHistory();renderPerformance();renderDashboard();
 </script>
 </body></html>
