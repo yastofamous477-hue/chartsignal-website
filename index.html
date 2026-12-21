@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>ChartSignal V6</title>
+<title>ChartSignal V7</title>
 <style>
 :root{--bg:#07111f;--panel:#101d30;--line:#263951;--text:#eef5ff;--muted:#9db0c8;--green:#20d69a;--red:#ff657a;--amber:#f4c66b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#132d4a 0,#07111f 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -12,13 +12,13 @@
 .hero{margin:12px 0 20px}.hero h2{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.hero p{color:var(--muted);margin:0;line-height:1.5}
 .tabs{display:flex;gap:8px;margin:20px 0 14px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 15px;border-radius:12px;font-weight:650;cursor:pointer}.tab.active{background:#173453;color:#fff;border-color:#3977b6}
 .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.card{background:linear-gradient(180deg,#122239,#0e1b2c);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.card h3{margin:0 0 14px;font-size:16px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}select{width:100%;background:#091626;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:15px;outline:none}button.primary{background:linear-gradient(90deg,#16bd8c,#2488ef);color:#041321;border:0;border-radius:12px;padding:13px 17px;font-weight:800;width:100%;cursor:pointer;margin-top:8px}button:disabled{opacity:.55;cursor:wait}.quote{font-size:32px;font-weight:800;letter-spacing:-1px;margin:8px 0}.muted{color:var(--muted)}.statrow{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}.stat{background:#0a1727;border:1px solid var(--line);padding:11px;border-radius:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}.notice{background:#1d2a3b;border:1px solid #41536a;border-radius:12px;padding:12px;color:#c6d5e8;font-size:13px;line-height:1.5;margin-top:13px}.upload{border:1px dashed #49617d;border-radius:14px;padding:20px;text-align:center;background:#0a1727}.upload input{max-width:100%;margin-top:10px}.preview{max-width:100%;max-height:260px;object-fit:contain;margin-top:14px;border-radius:10px;display:none}.result{margin-top:12px;white-space:pre-wrap;color:var(--muted);font-size:13px;line-height:1.5}.signal{margin-top:14px;padding:15px;border-radius:14px;border:1px solid var(--line);background:#0a1727}.signal strong{font-size:25px;display:block;margin:3px 0}.signal.buy{border-color:#168b68}.signal.buy strong{color:var(--green)}.signal.sell{border-color:#a34356}.signal.sell strong{color:var(--red)}.signal.wait strong{color:var(--amber)}.footer{text-align:center;color:#7f93ac;font-size:11px;margin-top:20px}
-.history-card{margin-top:14px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.history-head h3{margin:0}.small-btn{background:#172b43;color:#dceaff;border:1px solid #39516d;border-radius:9px;padding:8px 11px;cursor:pointer}.history-wrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.buy-text{color:var(--green)}.sell-text{color:var(--red)}.wait-text{color:var(--amber)}.empty{text-align:center;color:var(--muted);padding:18px 8px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:16px 12px 35px}.card{padding:15px}.status{font-size:10px}}
+.history-card{margin-top:14px}.chart-shell{height:330px;margin-top:12px;background:#091626;border:1px solid var(--line);border-radius:13px;overflow:hidden}.chart-shell canvas{display:block;width:100%;height:100%}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-legend i{display:inline-block;width:17px;height:3px;border-radius:3px}.chart-legend .bull{background:#20d69a}.chart-legend .bear{background:#ff657a}.chart-legend .support{background:#3688ff}.chart-legend .resistance{background:#f4c66b}.v7levels{grid-template-columns:repeat(3,1fr)}.history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.history-head h3{margin:0}.small-btn{background:#172b43;color:#dceaff;border:1px solid #39516d;border-radius:9px;padding:8px 11px;cursor:pointer}.history-wrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.buy-text{color:var(--green)}.sell-text{color:var(--red)}.wait-text{color:var(--amber)}.empty{text-align:center;color:var(--muted);padding:18px 8px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.chart-shell{height:260px}.v7levels{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px 12px 35px}.card{padding:15px}.status{font-size:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V6</h1><p>Market data and technical indicators</p></div></div><div class="status">● API connected</div></header>
+<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V7</h1><p>Live candles, technical levels and market analysis</p></div></div><div class="status">● API connected</div></header>
 <section class="hero"><h2>Trade with clearer information.</h2><p>Review market data and technical indicator alignment before making your own decision.</p></section>
 <div class="tabs"><button class="tab active" id="liveTab" type="button">Live Market</button><button class="tab" id="imageTab" type="button">Chart Image</button></div>
 <section id="livePanel" class="grid">
@@ -45,6 +45,23 @@
 </div>
 <div class="notice">The setup label is a basic technical-indicator rule, not an AI prediction or a guarantee. “Agreement score” measures how many rules align. It is not the probability of winning a trade.</div>
 </div></section>
+<section class="card history-card" id="chartCard">
+ <div class="history-head"><h3 id="chartHeading">Candlestick Chart</h3><span class="muted" id="chartTrend">Waiting for market data</span></div>
+ <div class="chart-legend"><span><i class="bull"></i> Bullish</span><span><i class="bear"></i> Bearish</span><span><i class="support"></i> Support</span><span><i class="resistance"></i> Resistance</span></div>
+ <div class="chart-shell"><canvas id="priceChart" aria-label="Candlestick market chart"></canvas></div>
+ <div class="statrow v7levels">
+  <div class="stat"><small>Trend direction</small><strong id="trendValue">--</strong></div>
+  <div class="stat"><small>Support estimate</small><strong id="supportValue">--</strong></div>
+  <div class="stat"><small>Resistance estimate</small><strong id="resistanceValue">--</strong></div>
+  <div class="stat"><small>Estimated ATR (14)</small><strong id="atrValue">--</strong></div>
+  <div class="stat"><small>Entry reference</small><strong id="entryValue">--</strong></div>
+  <div class="stat"><small>Stop Loss reference</small><strong id="stopValue">--</strong></div>
+  <div class="stat"><small>Take Profit 1</small><strong id="tp1Value">--</strong></div>
+  <div class="stat"><small>Take Profit 2</small><strong id="tp2Value">--</strong></div>
+  <div class="stat"><small>Take Profit 3</small><strong id="tp3Value">--</strong></div>
+ </div>
+ <div class="notice">Chart levels are calculated estimates from the loaded candles. Entry, Stop Loss and Take Profit are educational reference levels, not broker orders or guaranteed targets. They appear only when a BUY or SELL setup is detected.</div>
+</section>
 
 <section class="card history-card" id="dashboardCard">
 <div class="history-head"><h3>Performance Dashboard</h3><span class="muted" style="font-size:11px">Based on saved browser history</span></div>
@@ -80,7 +97,7 @@
 <div class="notice">This measures price direction only. It does not include spreads, fees, slippage or trade execution. It is not a verified trading profit or a guarantee. The browser must be opened and Check outcomes tapped after each waiting period.</div>
 </section>
 <section id="imagePanel" style="display:none"><div class="card"><h3>Upload a chart screenshot</h3><p class="muted">Choose a chart image from your phone or computer. You can preview it here.</p><div class="upload"><div>Choose a PNG, JPG or WEBP chart image</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Chart preview"></div><div class="notice">Image preview is available. AI chart interpretation is not connected yet. This page will not invent a BUY or SELL result from an image.</div><div class="result" id="imageMessage">No image selected.</div></div></section>
-<div class="footer">ChartSignal • Educational analysis only. Trading involves risk.</div>
+<div class="footer">ChartSignal V7 • Educational analysis only. Trading involves risk.</div>
 </div>
 <script>
 const API="https://chartsignal-server.onrender.com", $=id=>document.getElementById(id);
@@ -174,9 +191,36 @@ function ema(values,period){if(values.length<period)return null;let v=values.sli
 function rsi(values,period=14){if(values.length<=period)return null;let gain=0,loss=0;for(let i=1;i<=period;i++){const d=values[i]-values[i-1];if(d>0)gain+=d;else loss-=d}let ag=gain/period,al=loss/period;for(let i=period+1;i<values.length;i++){const d=values[i]-values[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period}if(al===0)return 100;return 100-(100/(1+ag/al))}
 function macdCalc(values){if(values.length<35)return null;const fast=[];let f=values.slice(0,12).reduce((a,b)=>a+b,0)/12,s=values.slice(0,26).reduce((a,b)=>a+b,0)/26;const kf=2/13,ks=2/27;for(let i=0;i<values.length;i++){if(i>=12)f=values[i]*kf+f*(1-kf);if(i>=26)s=values[i]*ks+s*(1-ks);if(i>=25)fast.push(f-s)}if(fast.length<9)return null;const signal=ema(fast,9);return {line:fast[fast.length-1],signal,hist:fast[fast.length-1]-signal}}
 function fmt(v){return v==null?"Not enough candles":Number(v).toFixed(5)}
+function atrCalc(candles,period=14){if(candles.length<period+1)return null;const trs=[];for(let i=1;i<candles.length;i++){const c=candles[i],prev=candles[i-1];trs.push(Math.max(Number(c.high)-Number(c.low),Math.abs(Number(c.high)-Number(prev.close)),Math.abs(Number(c.low)-Number(prev.close))))}return trs.slice(-period).reduce((a,b)=>a+b,0)/period}
+function setLevel(id,value){$(id).textContent=value==null?"--":Number(value).toFixed(5)}
+function drawV7Chart(candles,signal,currentPrice,emaFast,emaSlow){
+ const canvas=$("priceChart"),ctx=canvas.getContext("2d"),box=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ if(!box.width)return;
+ canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const W=box.width,H=box.height,pad={l:12,r:74,t:18,b:25},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#091626";ctx.fillRect(0,0,W,H);
+ const data=candles.slice(-65),highs=data.map(c=>Number(c.high)),lows=data.map(c=>Number(c.low));
+ let hi=Math.max(...highs),lo=Math.min(...lows);const span=hi-lo||Math.abs(hi)*.001||.0001;hi+=span*.12;lo-=span*.12;
+ const y=v=>pad.t+(hi-v)/(hi-lo)*ch,x=i=>pad.l+(i+.5)*cw/data.length;
+ ctx.font="10px system-ui";ctx.strokeStyle="#1d3047";ctx.fillStyle="#9db0c8";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const yy=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();const val=hi-(hi-lo)*i/4;ctx.fillText(val.toFixed(5),W-pad.r+6,yy+3)}
+ const body=Math.max(2,Math.min(10,cw/data.length*.62));
+ data.forEach((c,i)=>{const o=Number(c.open),cl=Number(c.close),h=Number(c.high),l=Number(c.low),bull=cl>=o,xx=x(i);ctx.strokeStyle=bull?"#20d69a":"#ff657a";ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xx,y(h));ctx.lineTo(xx,y(l));ctx.stroke();const top=y(Math.max(o,cl)),height=Math.max(1.5,Math.abs(y(o)-y(cl)));ctx.fillRect(xx-body/2,top,body,height)});
+ const last=data[data.length-1];if(last){ctx.fillStyle="#9db0c8";ctx.fillText("Latest",pad.l+2,H-7)}
+ const recent=candles.slice(-30),support=Math.min(...recent.map(c=>Number(c.low))),resistance=Math.max(...recent.map(c=>Number(c.high))),atr=atrCalc(candles);
+ const entry=Number(currentPrice),isBuy=signal==="BUY setup",isSell=signal==="SELL setup",active=isBuy||isSell;
+ const stop=active?(isBuy?entry-1.5*atr:entry+1.5*atr):null,t1=active?(isBuy?entry+atr:entry-atr):null,t2=active?(isBuy?entry+2*atr:entry-2*atr):null,t3=active?(isBuy?entry+3*atr:entry-3*atr):null;
+ const drawLevel=(v,color,label,dash=[])=>{if(v==null||!Number.isFinite(v)||v<lo||v>hi)return;const yy=y(v);ctx.save();ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label,W-pad.r+6,yy-4);ctx.restore()};
+ drawLevel(support,"#3688ff","Support",[4,3]);drawLevel(resistance,"#f4c66b","Resistance",[4,3]);if(active){drawLevel(entry,"#eef5ff","Entry");drawLevel(stop,"#ff657a","SL",[3,3]);drawLevel(t1,"#20d69a","TP1",[2,3]);drawLevel(t2,"#20d69a","TP2",[2,3]);drawLevel(t3,"#20d69a","TP3",[2,3])}
+ const trend=emaFast>emaSlow?"Bullish":"Bearish";$("chartTrend").textContent=`${trend} trend estimate`;
+ $("trendValue").textContent=trend;setLevel("supportValue",support);setLevel("resistanceValue",resistance);setLevel("atrValue",atr);setLevel("entryValue",active?entry:null);setLevel("stopValue",stop);setLevel("tp1Value",t1);setLevel("tp2Value",t2);setLevel("tp3Value",t3);
+ $("chartHeading").textContent=`${$("quoteSymbol").textContent} Candlestick Chart`;
+ return {support,resistance,atr,entry,stop,t1,t2,t3,trend};
+}
+window.addEventListener("resize",()=>{if(window.__csV7Candles)drawV7Chart(window.__csV7Candles,window.__csV7Signal,window.__csV7Price,window.__csV7Ema9,window.__csV7Ema21)});
 $("loadBtn").onclick=async()=>{const symbol=$("customSymbol").value.trim().toUpperCase()||$("symbol").value,interval=$("interval").value,btn=$("loadBtn");if(!symbol){$("liveMessage").textContent="This market category needs a compatible data feed before analysis can run.";return}if(["5s","10s","15s","20s","30s","45s"].includes(interval)){ $("liveMessage").textContent="Seconds-based candles are not supported by the current Twelve Data API connection. Choose 1 minute or longer.";return}btn.disabled=true;btn.textContent="Analyzing...";$("liveMessage").textContent="Fetching latest quote and 100 candles...";$("quoteSymbol").textContent=symbol;try{const [pr,sr]=await Promise.all([fetch(`${API}/price?symbol=${encodeURIComponent(symbol)}`),fetch(`${API}/time-series?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&outputsize=100`)]);const price=await pr.json(),series=await sr.json();if(!pr.ok)throw Error(price.detail||"Quote request failed");if(!sr.ok)throw Error(series.detail||"Candle request failed");if(!series.values||series.values.length<35)throw Error("Not enough candle history for MACD. Please try again later.");const candles=series.values.slice().reverse(),closes=candles.map(c=>Number(c.close)),last=series.values[0],r=rsi(closes),e9=ema(closes,9),e21=ema(closes,21),m=macdCalc(closes);if([r,e9,e21].some(x=>x===null)||!m)throw Error("Not enough valid candle data to calculate all indicators.");const currentPrice=price.price??price.close??price.value??last.close;$("quotePrice").textContent=currentPrice;$("quoteTime").textContent=price.datetime||price.timestamp||last.datetime||"Latest quote received";$("rsi").textContent=r.toFixed(2);$("ema9").textContent=fmt(e9);$("ema21").textContent=fmt(e21);$("macd").textContent=`${m.line.toFixed(6)} / ${m.signal.toFixed(6)}`;$("cOpen").textContent=last.open;$("cClose").textContent=last.close;$("cHigh").textContent=last.high;$("cLow").textContent=last.low;
 let up=0,down=0,why=[];if(e9>e21){up++;why.push("EMA 9 is above EMA 21")}else{down++;why.push("EMA 9 is below EMA 21")}if(m.line>m.signal){up++;why.push("MACD is above its signal line")}else{down++;why.push("MACD is below its signal line")}if(r>50){up++;why.push("RSI is above 50")}else{down++;why.push("RSI is below 50")}
-let label="WAIT",cls="wait";if(up===3&&r<70){label="BUY setup";cls="buy"}else if(down===3&&r>30){label="SELL setup";cls="sell"}const agreement=Math.round(Math.max(up,down)/3*100);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). Indicators calculated from the candle closes.`;
+let label="WAIT",cls="wait";if(up===3&&r<70){label="BUY setup";cls="buy"}else if(down===3&&r>30){label="SELL setup";cls="sell"}const agreement=Math.round(Math.max(up,down)/3*100);window.__csV7Candles=candles;window.__csV7Signal=label;window.__csV7Price=Number(currentPrice);window.__csV7Ema9=e9;window.__csV7Ema21=e21;drawV7Chart(candles,label,Number(currentPrice),e9,e21);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). Indicators calculated from the candle closes.`;
 saveHistory({time:new Date().toLocaleString(),symbol,marketType:$("marketType").value,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),entryNumeric:Number(currentPrice),rsi:r.toFixed(2),agreement,outcomes:{}});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
 $("imageFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Selected: ${file.name} (${Math.round(file.size/1024)} KB).`};reader.readAsDataURL(file)};
 renderHistory();renderPerformance();renderDashboard();
