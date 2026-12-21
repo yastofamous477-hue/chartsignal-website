@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>ChartSignal V7</title>
+<title>ChartSignal V7.1</title>
 <style>
 :root{--bg:#07111f;--panel:#101d30;--line:#263951;--text:#eef5ff;--muted:#9db0c8;--green:#20d69a;--red:#ff657a;--amber:#f4c66b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#132d4a 0,#07111f 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V7</h1><p>Live candles, technical levels and market analysis</p></div></div><div class="status">● API connected</div></header>
+<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V7.1</h1><p>Candle confirmation, signal filters and market analysis</p></div></div><div class="status">● API connected</div></header>
 <section class="hero"><h2>Trade with clearer information.</h2><p>Review market data and technical indicator alignment before making your own decision.</p></section>
 <div class="tabs"><button class="tab active" id="liveTab" type="button">Live Market</button><button class="tab" id="imageTab" type="button">Chart Image</button></div>
 <section id="livePanel" class="grid">
@@ -34,6 +34,7 @@
 <button class="primary" id="loadBtn" type="button">Analyze market</button>
 <div class="result" id="liveMessage">Choose a market and tap “Analyze market”.</div>
 <div id="signalBox" class="signal wait"><span class="muted">Technical setup</span><strong id="signalText">WAIT</strong><span id="signalReason" class="muted">Load market data to calculate indicators.</span></div>
+<div class="notice" id="v71Checks"><b>V7.1 confirmation checks</b><br>Waiting for market data.</div>
 </div>
 <div class="card">
 <h3>Latest market quote</h3><div class="muted" id="quoteSymbol">GBP/USD</div><div class="quote" id="quotePrice">--</div><div class="muted" id="quoteTime">No quote loaded yet</div>
@@ -97,7 +98,7 @@
 <div class="notice">This measures price direction only. It does not include spreads, fees, slippage or trade execution. It is not a verified trading profit or a guarantee. The browser must be opened and Check outcomes tapped after each waiting period.</div>
 </section>
 <section id="imagePanel" style="display:none"><div class="card"><h3>Upload a chart screenshot</h3><p class="muted">Choose a chart image from your phone or computer. You can preview it here.</p><div class="upload"><div>Choose a PNG, JPG or WEBP chart image</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Chart preview"></div><div class="notice">Image preview is available. AI chart interpretation is not connected yet. This page will not invent a BUY or SELL result from an image.</div><div class="result" id="imageMessage">No image selected.</div></div></section>
-<div class="footer">ChartSignal V7 • Educational analysis only. Trading involves risk.</div>
+<div class="footer">ChartSignal V7.1 • Educational analysis only. Trading involves risk.</div>
 </div>
 <script>
 const API="https://chartsignal-server.onrender.com", $=id=>document.getElementById(id);
@@ -219,8 +220,15 @@ function drawV7Chart(candles,signal,currentPrice,emaFast,emaSlow){
 }
 window.addEventListener("resize",()=>{if(window.__csV7Candles)drawV7Chart(window.__csV7Candles,window.__csV7Signal,window.__csV7Price,window.__csV7Ema9,window.__csV7Ema21)});
 $("loadBtn").onclick=async()=>{const symbol=$("customSymbol").value.trim().toUpperCase()||$("symbol").value,interval=$("interval").value,btn=$("loadBtn");if(!symbol){$("liveMessage").textContent="This market category needs a compatible data feed before analysis can run.";return}if(["5s","10s","15s","20s","30s","45s"].includes(interval)){ $("liveMessage").textContent="Seconds-based candles are not supported by the current Twelve Data API connection. Choose 1 minute or longer.";return}btn.disabled=true;btn.textContent="Analyzing...";$("liveMessage").textContent="Fetching latest quote and 100 candles...";$("quoteSymbol").textContent=symbol;try{const [pr,sr]=await Promise.all([fetch(`${API}/price?symbol=${encodeURIComponent(symbol)}`),fetch(`${API}/time-series?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&outputsize=100`)]);const price=await pr.json(),series=await sr.json();if(!pr.ok)throw Error(price.detail||"Quote request failed");if(!sr.ok)throw Error(series.detail||"Candle request failed");if(!series.values||series.values.length<35)throw Error("Not enough candle history for MACD. Please try again later.");const candles=series.values.slice().reverse(),closes=candles.map(c=>Number(c.close)),last=series.values[0],r=rsi(closes),e9=ema(closes,9),e21=ema(closes,21),m=macdCalc(closes);if([r,e9,e21].some(x=>x===null)||!m)throw Error("Not enough valid candle data to calculate all indicators.");const currentPrice=price.price??price.close??price.value??last.close;$("quotePrice").textContent=currentPrice;$("quoteTime").textContent=price.datetime||price.timestamp||last.datetime||"Latest quote received";$("rsi").textContent=r.toFixed(2);$("ema9").textContent=fmt(e9);$("ema21").textContent=fmt(e21);$("macd").textContent=`${m.line.toFixed(6)} / ${m.signal.toFixed(6)}`;$("cOpen").textContent=last.open;$("cClose").textContent=last.close;$("cHigh").textContent=last.high;$("cLow").textContent=last.low;
-let up=0,down=0,why=[];if(e9>e21){up++;why.push("EMA 9 is above EMA 21")}else{down++;why.push("EMA 9 is below EMA 21")}if(m.line>m.signal){up++;why.push("MACD is above its signal line")}else{down++;why.push("MACD is below its signal line")}if(r>50){up++;why.push("RSI is above 50")}else{down++;why.push("RSI is below 50")}
-let label="WAIT",cls="wait";if(up===3&&r<70){label="BUY setup";cls="buy"}else if(down===3&&r>30){label="SELL setup";cls="sell"}const agreement=Math.round(Math.max(up,down)/3*100);window.__csV7Candles=candles;window.__csV7Signal=label;window.__csV7Price=Number(currentPrice);window.__csV7Ema9=e9;window.__csV7Ema21=e21;drawV7Chart(candles,label,Number(currentPrice),e9,e21);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). Indicators calculated from the candle closes.`;
+const candle=candles[candles.length-1],cOpen=Number(candle.open),cClose=Number(candle.close),cHigh=Number(candle.high),cLow=Number(candle.low),cRange=Math.max(0,cHigh-cLow),body=Math.abs(cClose-cOpen),bodyRatio=cRange>0?body/cRange:0;
+const candleBull=cClose>cOpen,candleBear=cClose<cOpen,candleStrong=bodyRatio>=0.20;
+let up=0,down=0,why=[];if(e9>e21){up++;why.push("EMA 9 above EMA 21")}else{down++;why.push("EMA 9 below EMA 21")}if(m.line>m.signal){up++;why.push("MACD above signal line")}else{down++;why.push("MACD below signal line")}if(r>50){up++;why.push("RSI above 50")}else{down++;why.push("RSI below 50")}if(candleBull){up++;why.push("Latest candle bullish")}else if(candleBear){down++;why.push("Latest candle bearish")}else{why.push("Latest candle is a doji")}
+const filters=[];if(!candleStrong)filters.push("Candle body is weak (possible doji)");if(!(r>30&&r<70))filters.push("RSI is outside the preferred 30 to 70 range");if(!Number.isFinite(atrCalc(candles))||atrCalc(candles)<=0)filters.push("ATR volatility check failed");
+let label="WAIT",cls="wait";if(up===4&&candleBull&&candleStrong&&r>50&&r<70&&filters.length===0){label="BUY setup";cls="buy"}else if(down===4&&candleBear&&candleStrong&&r<50&&r>30&&filters.length===0){label="SELL setup";cls="sell"}
+const agreement=Math.round(Math.max(up,down)/4*100),confirmed=label!=="WAIT";
+const checkLines=[`Candle confirmation: ${candleBull?"Bullish":candleBear?"Bearish":"Doji"} (${(bodyRatio*100).toFixed(0)}% body)`,`Indicator alignment: ${Math.max(up,down)}/4`,`Signal filters: ${filters.length?filters.join("; "):"Passed"}`,confirmed?"All confirmation checks passed.":"Weak or mixed setup. Wait for clearer confirmation."];
+$("v71Checks").innerHTML="<b>V7.1 confirmation checks</b><br>"+checkLines.map(escapeHtml).join("<br>");
+window.__csV7Candles=candles;window.__csV7Signal=label;window.__csV7Price=Number(currentPrice);window.__csV7Ema9=e9;window.__csV7Ema21=e21;drawV7Chart(candles,label,Number(currentPrice),e9,e21);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${confirmed?"Confirmation passed.":"WEAK SIGNAL WARNING: do not treat this as an entry signal."} ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). V7.1 checked candle direction, body strength and signal filters.`;
 saveHistory({time:new Date().toLocaleString(),symbol,marketType:$("marketType").value,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),entryNumeric:Number(currentPrice),rsi:r.toFixed(2),agreement,outcomes:{}});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
 $("imageFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Selected: ${file.name} (${Math.round(file.size/1024)} KB).`};reader.readAsDataURL(file)};
 renderHistory();renderPerformance();renderDashboard();
