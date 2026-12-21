@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>ChartSignal V7.2</title>
+<title>ChartSignal V7.3</title>
 <style>
 :root{--bg:#07111f;--panel:#101d30;--line:#263951;--text:#eef5ff;--muted:#9db0c8;--green:#20d69a;--red:#ff657a;--amber:#f4c66b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#132d4a 0,#07111f 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V7.2</h1><p>Timed performance checks and candle confirmation</p></div></div><div class="status">● API connected</div></header>
+<header class="top"><div class="brand"><div class="logo">C</div><div><h1>ChartSignal V7.3</h1><p>Camera chart capture and timed performance checks</p></div></div><div class="status">● API connected</div></header>
 <section class="hero"><h2>Trade with clearer information.</h2><p>Review market data and technical indicator alignment before making your own decision.</p></section>
 <div class="tabs"><button class="tab active" id="liveTab" type="button">Live Market</button><button class="tab" id="imageTab" type="button">Chart Image</button></div>
 <section id="livePanel" class="grid">
@@ -97,7 +97,7 @@
 <div class="history-wrap" id="performanceContent"></div>
 <div class="notice">Timed checks use the latest quote received near each target time. Keep this page open and online. If the browser is closed or the quote arrives too late, that check is marked missed instead of using a later price. This measures price direction only, not verified profit. Fees, spreads, slippage and execution are excluded.</div>
 </section>
-<section id="imagePanel" style="display:none"><div class="card"><h3>Upload a chart screenshot</h3><p class="muted">Choose a chart image from your phone or computer. You can preview it here.</p><div class="upload"><div>Choose a PNG, JPG or WEBP chart image</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Chart preview"></div><div class="notice">Image preview is available. AI chart interpretation is not connected yet. This page will not invent a BUY or SELL result from an image.</div><div class="result" id="imageMessage">No image selected.</div></div></section>
+<section id="imagePanel" style="display:none"><div class="card"><h3>Upload a chart screenshot</h3><p class="muted">Choose a chart image from your phone or computer. You can preview it here.</p><div class="upload"><div>Take a photo of your chart or choose an existing screenshot</div><div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="small-btn" id="takePhotoBtn" type="button">📷 Take Photo</button><button class="small-btn" id="chooseImageBtn" type="button">Choose Image</button></div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"><input id="cameraFile" type="file" accept="image/*" capture="environment" style="display:none"><img id="preview" class="preview" alt="Chart photo preview"></div><div class="notice">After taking the photo, open Live Market, choose the same market symbol and tap Analyze market. Important: this version previews your photo, but it does not yet read chart images or use the photo to generate BUY or SELL signals. Market analysis still uses live provider data.</div><div class="result" id="imageMessage">No image selected.</div></div></section>
 <div class="footer">ChartSignal V7.2 • Educational analysis only. Trading involves risk.</div>
 </div>
 <script>
@@ -239,9 +239,13 @@ let label="WAIT",cls="wait";if(up===4&&candleBull&&candleStrong&&r>50&&r<70&&fil
 const agreement=Math.round(Math.max(up,down)/4*100),confirmed=label!=="WAIT";
 const checkLines=[`Candle confirmation: ${candleBull?"Bullish":candleBear?"Bearish":"Doji"} (${(bodyRatio*100).toFixed(0)}% body)`,`Indicator alignment: ${Math.max(up,down)}/4`,`Signal filters: ${filters.length?filters.join("; "):"Passed"}`,confirmed?"All confirmation checks passed.":"Weak or mixed setup. Wait for clearer confirmation."];
 $("v71Checks").innerHTML="<b>V7.2 confirmation checks</b><br>"+checkLines.map(escapeHtml).join("<br>");
-window.__csV7Candles=candles;window.__csV7Signal=label;window.__csV7Price=Number(currentPrice);window.__csV7Ema9=e9;window.__csV7Ema21=e21;drawV7Chart(candles,label,Number(currentPrice),e9,e21);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${confirmed?"Confirmation passed.":"WEAK SIGNAL WARNING: do not treat this as an entry signal."} ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). V7.1 checked candle direction, body strength and signal filters.`;
+window.__csV7Candles=candles;window.__csV7Signal=label;window.__csV7Price=Number(currentPrice);window.__csV7Ema9=e9;window.__csV7Ema21=e21;drawV7Chart(candles,label,Number(currentPrice),e9,e21);$("signalBox").className="signal "+cls;$("signalText").textContent=label;$("signalReason").textContent=`Rule agreement: ${agreement}% (not a win probability). ${confirmed?"Confirmation passed.":"WEAK SIGNAL WARNING: do not treat this as an entry signal."} ${why.join(". ")}. RSI: ${r.toFixed(1)}.`;$("liveMessage").textContent=`Received ${series.values.length} candles for ${symbol} (${interval}). V7.3 checked candle direction, body strength and signal filters.`;
 saveHistory({time:new Date().toLocaleString(),symbol,marketType:$("marketType").value,interval:interval==="1min"?"1 minute":interval==="5min"?"5 minutes":interval==="15min"?"15 minutes":interval==="30min"?"30 minutes":interval==="1h"?"1 hour":interval==="4h"?"4 hours":"1 day",label,price:String(currentPrice),entryNumeric:Number(currentPrice),rsi:r.toFixed(2),agreement,outcomes:{}});}catch(e){$("liveMessage").textContent="Could not analyze market: "+e.message;$("signalBox").className="signal wait";$("signalText").textContent="WAIT";$("signalReason").textContent="No reliable setup calculated. Check the symbol or try again."}finally{btn.disabled=false;btn.textContent="Analyze market"}};
-$("imageFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Selected: ${file.name} (${Math.round(file.size/1024)} KB).`};reader.readAsDataURL(file)};
+function previewChartFile(file){if(!file)return;if(!file.type.startsWith("image/")){$("imageMessage").textContent="Please choose an image file.";return}const reader=new FileReader();reader.onload=()=>{$("preview").src=reader.result;$("preview").style.display="block";$("imageMessage").textContent=`Chart photo ready: ${file.name||"Camera photo"} (${Math.round(file.size/1024)} KB). Open Live Market to analyze the selected market using live data.`};reader.readAsDataURL(file)}
+$("takePhotoBtn").onclick=()=>$("cameraFile").click();
+$("chooseImageBtn").onclick=()=>$("imageFile").click();
+$("imageFile").onchange=e=>previewChartFile(e.target.files[0]);
+$("cameraFile").onchange=e=>previewChartFile(e.target.files[0]);
 renderHistory();renderPerformance();renderDashboard();startPerformanceWatcher();
 </script>
 </body></html>
